@@ -39,7 +39,7 @@ export function demoProvider(which) {
     async getText(id) { return DEALS[Number(id.slice(1))]?.[2] || ''; },
     async find(q) { await wait(150); return { ids: Array.from({ length: hash(JSON.stringify(q)) % 400 }, (_, i) => 'x' + i) }; },
     async count(q, cap) { await wait(120); const n = hash(JSON.stringify(q)) % (cap > 500 ? 3000 : 260); return { n: Math.min(n, cap), more: n > cap }; },
-    async unreadTotal() { return 12480; },
+    async unreadTotal() { return 3087; },
     async listLabels() { return labels; },
     async newLabel(name) { const l = { id: 'L' + (labels.length + 1), name, user: true }; labels.push(l); return l; },
     async unsubDest() { return 'L1'; },

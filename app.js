@@ -15,6 +15,7 @@ function show(name) {
   if (!CONFIGURED) name = 'setup';
   for (const v of VIEWS) $('#view-' + v).hidden = v !== name;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.go === name));
+  document.querySelector('#tabs button.on')?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
   $('#tabs').hidden = name === 'setup';
   if (name === 'swipe') render();
   else if (name === 'done') renderDone();
@@ -343,6 +344,13 @@ if (!DEMO) {
     await P.secret.clear();
     location.reload();
   };
+}
+
+/* ---------- demo banner ---------- */
+if (DEMO && location.protocol === 'https:') {
+  const bar = document.createElement('div'); bar.className = 'demo-bar';
+  bar.innerHTML = '<span>✨ Demo with sample emails. Nothing real is changed.</span><a href="app.html">Connect your inbox →</a>';
+  document.body.prepend(bar);
 }
 
 /* ---------- boot ---------- */

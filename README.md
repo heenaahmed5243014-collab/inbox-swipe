@@ -1,5 +1,9 @@
 # Inbox Swipe
 
+![Inbox Swipe on laptop and phone](mock.png)
+
+**Try the demo (sample emails, nothing real):** https://heenaahmed5243014-collab.github.io/inbox-swipe/app.html?demo&provider=outlook
+
 A Chrome / Edge extension that tidies a huge **Gmail or Outlook** inbox (Outlook.com, Hotmail, Live and Microsoft 365).
 
 **Just want to use it?** Open https://heenaahmed5243014-collab.github.io/inbox-swipe/ and sign in with Outlook. [SHARE.md](SHARE.md) has the 1-minute steps for friends.
