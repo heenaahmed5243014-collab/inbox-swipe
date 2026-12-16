@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Inbox Swipe",
+  "version": "1.0.0",
+  "description": "Groups your Gmail or Outlook by company and lets you swipe to unsubscribe and clear them out.",
+  "permissions": ["identity", "storage", "unlimitedStorage"],
+  "host_permissions": ["https://gmail.googleapis.com/*", "https://graph.microsoft.com/*", "https://login.microsoftonline.com/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Open Inbox Swipe" },
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" }
+}

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inbox Swipe</title>
+<meta name="theme-color" content="#e0457b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Inbox Swipe">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icons/180.png">
+<link rel="icon" href="icons/32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <div class="brand"><img src="icons/32.png" alt=""> Inbox Swipe</div>
+  <nav id="tabs">
+    <button data-go="today">⭐ Today</button>
+    <button data-go="unread">📬 Unread</button>
+    <button data-go="swipe">💘 Swipe</button>
+    <button data-go="brands">👋 Brands</button>
+    <button data-go="clean">🗑️ Clean up</button>
+    <button data-go="folders">📂 Folders</button>
+    <button data-go="deals">💸 Deals</button>
+  </nav>
+  <div class="head-right">
+    <span class="stats" id="stats"></span>
+    <button class="ghost small" id="todoBtn" data-go="done" hidden>Links to finish <b id="todoCount"></b></button>
+    <button class="ghost small" data-go="scan">Scan</button>
+  </div>
+</header>
+
+<main>
+  <!-- One-time setup -->
+  <section id="view-setup" class="sheet" hidden>
+    <div class="eyebrow">Welcome</div>
+    <h1>Connect your <em>inbox</em></h1>
+    <p class="lede">Inbox Swipe talks to your email provider directly from your browser. Nothing goes to any other server. You need a free sign-in key from your provider once (about 5 minutes; GUIDE.md has every click).</p>
+    <div class="pick">
+      <button data-provider="gmail"><b>Gmail</b><small>@gmail.com and Google Workspace</small></button>
+      <button data-provider="outlook"><b>Outlook</b><small>@outlook.com, @hotmail.com, @live.com, Microsoft 365</small></button>
+    </div>
+    <ol class="steps" data-for="gmail">
+      <li>In <b>Google Cloud Console</b> (console.cloud.google.com), create a project and enable the <b>Gmail API</b>.</li>
+      <li>OAuth consent screen: <b>External</b>, and add your own address under <b>Test users</b>.</li>
+      <li>Credentials → Create OAuth client ID → <b>Web application</b>. Add this as an <b>Authorized redirect URI</b>:
+        <div class="copy"><code class="redirectUri"></code><button class="ghost small copyRedirect">Copy</button></div></li>
+      <li>Paste the <b>Client ID</b> below.</li>
+    </ol>
+    <ol class="steps" data-for="outlook" hidden>
+      <li>Go to <b>portal.azure.com</b> → search <b>App registrations</b> → <b>New registration</b>.</li>
+      <li>Name it anything. Supported account types: <b>Accounts in any organizational directory and personal Microsoft accounts</b>.</li>
+      <li>Redirect URI: choose <b>Single-page application (SPA)</b> and paste:
+        <div class="copy"><code class="redirectUri"></code><button class="ghost small copyRedirect">Copy</button></div></li>
+      <li>Click Register, then copy the <b>Application (client) ID</b> and paste it below.</li>
+    </ol>
+    <input id="clientId" spellcheck="false">
+    <button id="saveClient" class="primary">Sign in</button>
+    <p class="err" id="setupErr"></p>
+  </section>
+
+  <!-- Scan -->
+  <section id="view-scan" class="sheet" hidden>
+    <div class="eyebrow">Step one · <span id="acct"></span> <button class="link" id="switchAccount">switch account</button></div>
+    <h1>Scan your <em>inbox</em></h1>
+    <p class="lede">Reads only the sender, subject and unsubscribe details of each email, then groups them by brand for the Swipe and Brands tabs. 60,000 emails take about 20–30 minutes. Keep this tab open. You can use everything else while it runs, and it picks up where it left off.</p>
+    <label class="field" id="queryWrap">Which emails
+      <input id="query" value="in:inbox" spellcheck="false">
+    </label>
+    <p class="muted small-note" id="scanNote"></p>
+    <div class="opts">
+      <label><input type="checkbox" id="optTrash" checked> Move cleared emails to the Bin (untick to Archive instead)</label>
+      <label><input type="checkbox" id="optFilter" checked> When I unsubscribe, also add a filter so stragglers skip my inbox</label>
+      <label><input type="checkbox" id="optPersonal"> Show personal senders in Swipe (gmail.com, outlook.com…)</label>
+      <label>Hide senders with fewer than <input type="number" id="optMin" min="1" value="2" class="num"> emails</label>
+    </div>
+    <div class="progress" hidden id="progWrap"><div id="progBar"></div></div>
+    <p id="scanStatus" class="muted"></p>
+    <div class="row">
+      <button id="scanStart" class="primary">Start scan</button>
+      <button id="scanStop" class="ghost" hidden>Pause</button>
+      <button id="scanFresh" class="ghost" hidden>Rescan from scratch</button>
+      <button id="goSwipe" class="primary" data-go="swipe" hidden>Start swiping →</button>
+    </div>
+    <p class="err" id="scanErr"></p>
+  </section>
+
+  <!-- Swipe -->
+  <section id="view-swipe" hidden>
+    <div class="swipe-head"><div class="eyebrow">Swipe</div><h1>Keep or <em>let go?</em></h1><small id="deckCount" class="muted"></small></div>
+    <div class="deck" id="deck"></div>
+    <div class="controls">
+      <button class="round undo" id="bUndo" title="Undo (Z)">↺</button>
+      <button class="round red" id="bUnsub" title="Unsubscribe + clear (←)">✕</button>
+      <button class="round blue" id="bArchive" title="Clear emails, stay subscribed (↑)">⬆</button>
+      <button class="round green" id="bKeep" title="Keep (→)">♥</button>
+    </div>
+    <div class="legend"><span><b class="r">← ✕</b> Unsubscribe &amp; clear</span><span><b class="b">↑</b> Clear only</span><span><b class="g">→ ♥</b> Keep</span></div>
+  </section>
+
+  <section id="view-today" class="sheet" hidden></section>
+  <section id="view-unread" class="sheet" hidden></section>
+  <section id="view-brands" class="sheet wide" hidden></section>
+  <section id="view-clean" class="sheet" hidden></section>
+  <section id="view-folders" class="sheet" hidden></section>
+  <section id="view-deals" class="sheet wide" hidden></section>
+
+  <!-- Results -->
+  <section id="view-done" class="sheet" hidden>
+    <div class="eyebrow">Nice work</div>
+    <h1>Your <em>glow-up</em> so far</h1>
+    <p class="lede" id="doneText"></p>
+    <div id="manualList"></div>
+    <div class="row"><button class="ghost" data-go="swipe">Back to swiping</button></div>
+  </section>
+</main>
+
+<div id="review" hidden>
+  <div class="review-panel">
+    <div class="review-head"><div><div class="eyebrow">Review emails</div><h2></h2><p class="review-sub muted"></p></div><button class="primary review-close">Done</button></div>
+    <div class="review-body"></div>
+  </div>
+</div>
+<div id="toast" hidden><span id="toastMsg"></span><button id="toastUndo" class="ghost small" hidden>Undo</button></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
