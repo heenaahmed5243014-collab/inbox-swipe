@@ -138,6 +138,7 @@ export function renderBrands(el) {
         ${Object.entries(STATUS).map(([k, s]) => `<button class="pill" data-bulk="${k}">${s.label}</button>`).join('')}
         <button class="pill clear" id="deselect">✕ Deselect all</button></span>
       <button class="pill" id="selectShown" ${selected.size ? 'hidden' : ''}>Select all shown</button>
+      <button class="pill" id="sweepAll">🧹 Clear leftovers</button>
     </div>
     <div class="tiles">${shown.map(g => {
       const st = S.decisions[g.key];
@@ -155,11 +156,22 @@ export function renderBrands(el) {
   el.onchange = e => { const k = e.target.dataset.sel; if (!k) return; e.target.checked ? selected.add(k) : selected.delete(k); renderBrands(el); };
   el.onclick = async e => {
     if (e.target.closest('#deselect')) { selected.clear(); return renderBrands(el); }
+    const sw = e.target.closest('#sweepAll');
+    if (sw) {
+      const done = Object.values(S.groups).filter(g => ['unsub', 'archive', 'autobin'].includes(S.decisions[g.key]));
+      if (!done.length) return toast('You haven\'t cleared any brands yet.');
+      if (!confirm(`Check ${fmt(done.length)} brands you've already cleared and move anything still in your inbox? Receipts stay safe.`)) return;
+      await busy(sw, 'Sweeping…', async () => {
+        let n = 0, i = 0;
+        for (const g of done) { sw.textContent = `Sweeping ${++i}/${done.length}…`; n += await brandAction(g, 'sweep'); save(); }
+        toast(n ? `Cleared ${fmt(n)} leftover emails.` : 'All clear. Nothing was left behind.');
+      });
+      return renderBrands(el);
+    }
     if (e.target.closest('#selectShown')) { shown.forEach(g => !S.decisions[g.key] && selected.add(g.key)); return renderBrands(el); }
     const b = e.target.closest('[data-act],[data-bulk]'); if (!b) return;
     const action = b.dataset.act || b.dataset.bulk;
     const targets = b.dataset.bulk ? [...selected].map(k => S.groups[k]).filter(Boolean) : [S.groups[b.dataset.key]];
-    if (targets.some(g => S.decisions[g.key] === action)) return;
     if (action !== 'keep' && !confirm(`${STATUS[action].label.replace(/^\S+ /, '')} ${targets.length === 1 ? displayName(targets[0]) : targets.length + ' brands'}?${action === 'autoread' ? '' : ' Their emails go to ' + (action === 'autobin' || S.opts.trash ? 'the bin. ' + G.BIN_NOTE : 'your archive.')}`)) return;
     await busy(b, 'Working…', async () => {
       let n = 0;

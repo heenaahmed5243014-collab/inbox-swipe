@@ -87,11 +87,12 @@ export async function allLabels(fresh = false) {
 }
 
 // Every email from this brand that should go, leaving receipts/orders/bookings and anything you ticked "keep".
-async function senderIds(g) {
+async function senderIds(g, useScan = true) {
   const keep = new Set([...(g.keepIds || []), ...(g.userKeep || [])]);
-  // Only emails the provider itself confirms have no receipt/order/booking words (subject or body) are touched.
+  // Outlook's search can stop short on big senders, so the scan's own list is used too (receipts already left out).
+  const fromScan = G.SEARCH_CAPPED && useScan ? (g.ids || []).filter(id => !keep.has(id)) : [];
   const { ids } = await G.find({ folder: 'inbox', from: fromOf(g), protect: true });
-  return [...new Set([...ids.filter(id => !keep.has(id)), ...(g.userBin || [])])];
+  return [...new Set([...fromScan, ...ids.filter(id => !keep.has(id)), ...(g.userBin || [])])];
 }
 export const keptCount = g => (g.keepIds?.length || 0) + (g.userKeep?.length || 0) - (g.userBin?.length || 0);
 
@@ -114,7 +115,7 @@ async function unsubscribe(g) {
   }
 }
 
-// action: unsub | archive (clear only) | autoread | autobin | keep. Returns emails affected.
+// action: unsub | archive (clear only) | autoread | autobin | keep | sweep (clear what's left, no new rules). Returns emails affected.
 // Brand actions run one after another (never in parallel) so the mail provider isn't flooded.
 let queue = Promise.resolve();
 export function brandAction(g, action) {
@@ -127,11 +128,20 @@ async function doBrandAction(g, action) {
   if (action === 'unsub') await unsubscribe(g);
   if (action === 'autoread') await G.rule({ from: fromOf(g) }, { read: true });
   if (action === 'autobin') await G.rule({ from: fromOf(g), exceptKeep: true }, { bin: true });
-  const ids = await senderIds(g);
-  if (action === 'autoread') await G.markRead(ids);
-  else if (action === 'autobin' || S.opts.trash) await G.trash(ids);
-  else await G.archive(ids);
-  const n = DEMO ? g.count : ids.length;
+  const toBin = action === 'autobin' || (action === 'sweep' && S.decisions[g.key] === 'autobin') || S.opts.trash;
+  const act = action === 'autoread' ? G.markRead : toBin ? G.trash : G.archive;
+  const keep = new Set([...(g.keepIds || []), ...(g.userKeep || [])]);
+  const seen = new Set();
+  let ids = await senderIds(g, action !== 'sweep');
+  // Keep sweeping until the inbox has nothing left from this brand (search results can come in pieces).
+  for (let round = 0; round < 8 && ids.length; round++) {
+    ids.forEach(id => seen.add(id));
+    await act(ids);
+    if (DEMO || action === 'autoread') break;
+    const { ids: more } = await G.find({ folder: 'inbox', from: fromOf(g), protect: true });
+    ids = more.filter(id => !seen.has(id) && !keep.has(id));
+  }
+  const n = DEMO ? g.count : seen.size;
   if (action !== 'autoread') S.stats.cleared += n;
   if (action === 'unsub') S.stats.unsub++;
   return n;

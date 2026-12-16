@@ -120,9 +120,10 @@ export async function pool(items, n, fn) {
 // Outlook only allows a few changes per mailbox at once, so throttled requests are queued again and
 // retried after Outlook's suggested wait. It only gives up if Outlook refuses everything for ~5 minutes.
 const BATCH = 10;
+export const SEARCH_CAPPED = true; // Graph $search may return only part of a big sender's mail
 async function batch(reqs) {
   let pending = reqs.map((r, i) => ({ ...r, id: String(i) }));
-  let stalls = 0, backoff = 2;
+  let stalls = 0, backoff = 2, failed = 0, failMsg = '';
   while (pending.length) {
     const chunk = pending.slice(0, BATCH);
     const r = await api(GRAPH + '/$batch', {
@@ -136,8 +137,9 @@ async function batch(reqs) {
         retry.push(chunk.find(x => x.id === res.id));
         const h = res.headers || {};
         wait = Math.max(wait, Number(h['Retry-After'] || h['retry-after']) || 0);
+      } else if (res.status >= 400 && res.status !== 404) { // 404 = already moved or deleted
+        failed++; failMsg ||= res.body?.error?.message || 'error ' + res.status;
       }
-      // 404 = already moved or deleted: nothing left to do for that email.
     }
     pending = [...pending.slice(BATCH), ...retry];
     if (retry.length === chunk.length) {
@@ -149,6 +151,7 @@ async function batch(reqs) {
       await sleep(retry.length ? Math.max(wait, 1) * 1000 : 150); // a short pause keeps us under Outlook's limit
     }
   }
+  if (failed) throw new Error(`${failed} email${failed > 1 ? 's' : ''} couldn't be changed (Outlook said: ${failMsg}). Everything else is done; try again to retry those.`);
 }
 
 /* ---------- messages ---------- */
