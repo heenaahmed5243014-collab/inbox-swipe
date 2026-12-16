@@ -282,3 +282,5 @@ button { transition: background .15s, color .15s, border-color .15s, transform .
 .demo-bar { position: sticky; top: 0; z-index: 30; display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; background: #3b1630; color: #fff; font-size: 13px; padding: 7px 14px; }
 .demo-bar a { color: #ffd1e3; font-weight: 600; }
 .try-demo { display: block; margin-top: 4px; }
+
+.reset-row { justify-content: center; margin-top: 14px; flex-wrap: wrap; gap: 8px; }

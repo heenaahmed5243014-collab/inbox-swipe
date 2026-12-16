@@ -170,6 +170,21 @@ function cardEl(g, pos) {
   return el;
 }
 
+const RESET_BTNS = '<div class="row reset-row"><button class="ghost small" data-reset="kept">↺ Swipe my kept brands again</button><button class="ghost small" data-reset="all">🔄 Start over</button></div>';
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-reset]');
+  if (!b) return;
+  if (b.dataset.reset === 'kept') {
+    const kept = Object.keys(S.decisions).filter(k => S.decisions[k] === 'keep');
+    if (!kept.length) return toast('You haven\'t kept any brands yet.');
+    kept.forEach(k => delete S.decisions[k]);
+    save(); toast(`${fmt(kept.length)} kept brands are back in the deck.`); show('swipe');
+  } else if (confirm('Start over? This rescans your inbox and gives you a fresh deck. Nothing you already did in your mailbox is undone, and receipts stay safe.')) {
+    Object.assign(S, { decisions: {}, stats: { unsub: 0, cleared: 0, kept: 0 }, manual: [] });
+    save(true); show('scan'); runScan(true);
+  }
+});
+
 function render() {
   renderStats();
   const deck = $('#deck');
@@ -178,7 +193,7 @@ function render() {
   $('#deckCount').textContent = q.length ? `${fmt(q.length)} brands to go` : '';
   if (!q.length) {
     deck.innerHTML = scanning ? '<div class="empty">Waiting for more senders from the scan…</div>'
-      : Object.keys(S.groups).length ? '<div class="empty">All swiped! 🎉<br><button class="primary" data-go="done">See results</button></div>'
+      : Object.keys(S.groups).length ? `<div class="empty">All swiped! 🎉<br><button class="primary" data-go="done">See results</button>${RESET_BTNS}</div>`
       : '<div class="empty">Scan your inbox to fill the deck.<br><button class="primary" data-go="scan">Scan inbox</button></div>';
     return;
   }
