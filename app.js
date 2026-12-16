@@ -1,4 +1,5 @@
 import { parseFrom, groupKey, KEEP_RE } from './group.js';
+import { SHARED } from './config.js';
 import { DEMO, G, S, $, fmt, esc, toast, runToastUndo, save, loadSaved, displayName, brandAction, fromOf, PROVIDER, CONFIGURED, CLIENT_ID, AUTH_ERROR, keptCount } from './core.js';
 import * as P from './platform.js';
 import * as T from './tools.js';
@@ -306,10 +307,14 @@ window.addEventListener('beforeunload', e => {
 });
 
 /* ---------- setup ---------- */
-let pick = PROVIDER;
+let pick = CLIENT_ID ? PROVIDER : 'outlook', ownId = !!CLIENT_ID && CLIENT_ID !== SHARED[PROVIDER];
 function setupUI() {
+  const easy = !!SHARED[pick] && !ownId;
   document.querySelectorAll('[data-provider]').forEach(b => b.classList.toggle('on', b.dataset.provider === pick));
-  document.querySelectorAll('.steps').forEach(el => (el.hidden = el.dataset.for !== pick));
+  document.querySelectorAll('.steps').forEach(el => (el.hidden = easy || el.dataset.for !== pick));
+  $('#clientId').hidden = easy;
+  $('#easyNote').hidden = !easy;
+  $('#ownId').hidden = !easy;
   $('#clientId').placeholder = pick === 'outlook' ? '00000000-0000-0000-0000-000000000000' : '1234567890-abc123.apps.googleusercontent.com';
   $('#saveClient').textContent = pick === 'outlook' ? 'Sign in with Microsoft' : 'Sign in with Google';
 }
@@ -318,9 +323,10 @@ if (!DEMO) {
   document.querySelectorAll('.redirectUri').forEach(el => (el.textContent = P.redirectURL()));
   document.querySelectorAll('.copyRedirect').forEach(b => (b.onclick = () => { navigator.clipboard.writeText(P.redirectURL()).catch(() => {}); b.textContent = 'Copied ✓'; }));
   $('#clientId').value = CLIENT_ID;
+  $('#ownId').onclick = () => { ownId = true; setupUI(); $('#clientId').focus(); };
   if (AUTH_ERROR) $('#setupErr').textContent = AUTH_ERROR;
   $('#saveClient').onclick = async () => {
-    const id = $('#clientId').value.trim();
+    const id = (SHARED[pick] && !ownId) ? SHARED[pick] : $('#clientId').value.trim();
     $('#setupErr').textContent = '';
     const ok = pick === 'outlook' ? /^[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id) : /\.apps\.googleusercontent\.com$/.test(id);
     if (!ok) { $('#setupErr').textContent = pick === 'outlook' ? 'That doesn\'t look like an Application (client) ID. It looks like 1a2b3c4d-....' : 'That doesn\'t look like a client ID (it ends in .apps.googleusercontent.com).'; return; }

@@ -266,3 +266,6 @@ main { padding-bottom: max(90px, calc(env(safe-area-inset-bottom) + 70px)); }
   .todo { padding: 10px 12px; gap: 10px; }
   #todoBtn { font-size: 12px; padding: 4px 8px; }
 }
+
+.easy{margin:.6rem 0 1rem;color:var(--ink-2,#6b5560)}
+.linkish{background:none;border:0;padding:.4rem 0;color:inherit;opacity:.65;text-decoration:underline;cursor:pointer;font:inherit;font-size:.85rem;display:block;margin-top:.6rem}

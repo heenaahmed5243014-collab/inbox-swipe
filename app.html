@@ -38,7 +38,7 @@
   <section id="view-setup" class="sheet" hidden>
     <div class="eyebrow">Welcome</div>
     <h1>Connect your <em>inbox</em></h1>
-    <p class="lede">Inbox Swipe talks to your email provider directly from your browser. Nothing goes to any other server. You need a free sign-in key from your provider once (about 5 minutes; GUIDE.md has every click).</p>
+    <p class="lede">Inbox Swipe talks to your email provider directly from your browser. Your emails never go to any other server.</p>
     <div class="pick">
       <button data-provider="gmail"><b>Gmail</b><small>@gmail.com and Google Workspace</small></button>
       <button data-provider="outlook"><b>Outlook</b><small>@outlook.com, @hotmail.com, @live.com, Microsoft 365</small></button>
@@ -50,6 +50,7 @@
         <div class="copy"><code class="redirectUri"></code><button class="ghost small copyRedirect">Copy</button></div></li>
       <li>Paste the <b>Client ID</b> below.</li>
     </ol>
+    <p class="easy" id="easyNote" hidden>Pick your email and sign in. That's it.</p>
     <ol class="steps" data-for="outlook" hidden>
       <li>Go to <b>portal.azure.com</b> → search <b>App registrations</b> → <b>New registration</b>.</li>
       <li>Name it anything. Supported account types: <b>Accounts in any organizational directory and personal Microsoft accounts</b>.</li>
@@ -59,6 +60,7 @@
     </ol>
     <input id="clientId" spellcheck="false">
     <button id="saveClient" class="primary">Sign in</button>
+    <button id="ownId" class="linkish" hidden>Use my own app ID (advanced)</button>
     <p class="err" id="setupErr"></p>
   </section>
 

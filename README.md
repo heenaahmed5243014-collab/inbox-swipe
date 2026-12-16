@@ -2,7 +2,9 @@
 
 A Chrome / Edge extension that tidies a huge **Gmail or Outlook** inbox (Outlook.com, Hotmail, Live and Microsoft 365).
 
-**New here? Read [GUIDE.md](GUIDE.md):** step-by-step setup for your computer and the iPhone version.
+**Just want to use it?** Open https://heenaahmed5243014-collab.github.io/inbox-swipe/ and sign in with Outlook. [SHARE.md](SHARE.md) has the 1-minute steps for friends.
+
+**Setting it up yourself? Read [GUIDE.md](GUIDE.md):** step-by-step setup for your computer and the iPhone version.
 
 The same folder is both the browser extension and the phone version: hosted as a website (e.g. GitHub Pages), `app.html` runs as a web app you add to your Home Screen.
 
