@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Inbox Swipe",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAs54VeO/+ZVk4HYQ714yJ6asfzlVzTMGU+PEpzoVO8357a8+WTO+8PCZ0L/BsMWrraESEZElDWBhe5KDNoxO5AZ1Igc2pN4Wo4Fpya5JmLXVipvb+jjHO7rBNDknMEYwH8UNXHh32sjDAKnS7gQw15qNe0Kt80g3qpZNjcL0Qd8mGleGpXWD7+XglEly44HLqyOI48qbVEmqLp4NXQeE9A48F2y3a1TkOAryzY0w8U44ksprMnMnn+bP1gO0dTEQdXm/4kJQaKXLAcPFOPc0k9vOKOLqee8f3s/cE7oqCe5GkU5G8nfZicCewwArAQSIlfJ2mq9XwazbkzSnMrv/YVwIDAQAB",
   "description": "Groups your Gmail or Outlook by company and lets you swipe to unsubscribe and clear them out.",
   "permissions": [

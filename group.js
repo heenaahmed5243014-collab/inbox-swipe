@@ -2,8 +2,10 @@
 
 // Emails with these words are worth keeping (receipts, orders, bookings…). Never binned by brand actions or clean-up.
 export const KEEP_WORDS = ['order', 'receipt', 'invoice', 'booking', 'reservation', 'delivery', 'delivered', 'shipped', 'dispatched',
-  'appointment', 'payment', 'statement', 'itinerary', 'ticket', 'refund', 'confirmation', 'tracking', 'warranty', 'e-ticket'];
-export const KEEP_RE = new RegExp('\\b(' + KEEP_WORDS.join('|') + ')\\b', 'i');
+  'appointment', 'payment', 'statement', 'itinerary', 'ticket', 'refund', 'confirmation', 'tracking', 'warranty', 'e-ticket',
+  'orders', 'receipts', 'invoices', 'bookings', 'reservations', 'payments', 'statements', 'tickets', 'refunds', 'confirmed',
+  'purchase', 'purchases', 'purchased', 'transaction', 'paid', 'boarding pass', 'check-in', 'gift card', 'e-receipt'];
+export const KEEP_RE = new RegExp('\\b(' + KEEP_WORDS.join('|') + ')s?\\b', 'i');
 
 // Free mail providers: group these per person, never lump them together.
 const PERSONAL = new Set([

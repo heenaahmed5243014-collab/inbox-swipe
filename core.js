@@ -89,9 +89,9 @@ export async function allLabels(fresh = false) {
 // Every email from this brand that should go, leaving receipts/orders/bookings and anything you ticked "keep".
 async function senderIds(g) {
   const keep = new Set([...(g.keepIds || []), ...(g.userKeep || [])]);
-  const fromScan = g.keepIds ? g.ids : []; // scans from older versions didn't record receipts: rely on the server check
+  // Only emails the provider itself confirms have no receipt/order/booking words (subject or body) are touched.
   const { ids } = await G.find({ folder: 'inbox', from: fromOf(g), protect: true });
-  return [...new Set([...fromScan, ...ids, ...(g.userBin || [])])].filter(id => !keep.has(id) || (g.userBin || []).includes(id));
+  return [...new Set([...ids.filter(id => !keep.has(id)), ...(g.userBin || [])])];
 }
 export const keptCount = g => (g.keepIds?.length || 0) + (g.userKeep?.length || 0) - (g.userBin?.length || 0);
 

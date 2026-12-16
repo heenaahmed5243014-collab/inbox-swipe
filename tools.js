@@ -301,7 +301,7 @@ function findCode(text) {
 const OFFER = /(\d{1,2}\s?% off|£\s?\d+\s?off|\$\s?\d+\s?off|€\s?\d+\s?off|free (shipping|delivery|gift)|buy one get|bogo|half price|\bsale\b|\bdiscount\b|\bcode\b)/i;
 const ENDING = /(ends? (tonight|today|soon|at midnight|midnight|tomorrow)|last chance|final (hours|day)|hours left|today only|expires? (today|tonight|soon)|ending soon|don'?t miss)/i;
 const ENDED_WORDS = ['ends tonight', 'ends today', 'last chance', 'final hours', 'ends midnight', 'ending soon', 'today only', 'expires today', 'hours left'];
-const endedQ = () => ({ ...G.DEALS_Q, newer: undefined, older: 7, words: ENDED_WORDS });
+const endedQ = () => ({ ...G.DEALS_Q, newer: undefined, older: 7, words: ENDED_WORDS, protect: true });
 
 export async function renderDeals(el) {
   el.innerHTML = head('Deals', 'Deals in <em>your inbox</em>', 'Promo emails from the last week that have a real offer or code. Codes are copied straight from the email. Tap a code to copy it.') + '<div id="dealBody"></div>';
