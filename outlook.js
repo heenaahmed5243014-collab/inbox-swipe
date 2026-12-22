@@ -71,14 +71,22 @@ export async function finishSignIn(resp) {
   return token;
 }
 
-async function ensureToken() {
+export const EXPIRED = 'Your Microsoft sign-in expired, so Inbox Swipe needs you to sign in again. Your progress is saved.';
+
+async function ensureToken({ boot = false } = {}) {
   if (!token) setHome((await config()).email);
   if (token && Date.now() < expires) return token;
   const msRefresh = await P.secret.get('msRefresh');
   if (msRefresh) { try { await tokenRequest({ grant_type: 'refresh_token', refresh_token: msRefresh }); return token; } catch {} }
-  try { await signIn(false); } catch { await signIn(true); }
+  // Web: only bounce to Microsoft when the page opens, never in the middle of a job.
+  if (!P.EXT && !boot) throw new Error('Your Microsoft sign-in expired. Reload this page to reconnect; your progress is saved.');
+  try { await signIn(false); return token; } catch (e) { if (boot) throw new Error(EXPIRED); }
+  await signIn(true);
   return token;
 }
+
+// Called when the app opens: reconnects quietly if you're still signed in to Microsoft in this browser.
+export const warmUp = () => ensureToken({ boot: true });
 
 /* ---------- Graph requests ---------- */
 // path: "/messages?..." (relative to /me) or an absolute URL (e.g. @odata.nextLink).

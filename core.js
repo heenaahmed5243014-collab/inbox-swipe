@@ -16,9 +16,14 @@ export const G = DEMO ? (await import('./demo.js')).demoProvider(PROVIDER)
 export let AUTH_ERROR = '';
 const resp = P.authResponse();
 if (resp) {
-  try { await G.finishSignIn(resp); } catch (e) { AUTH_ERROR = e.message; }
+  try { await G.finishSignIn(resp); } catch (e) {
+    // A quiet reconnect that Microsoft turned down just means "sign in again", not a real error.
+    AUTH_ERROR = /login_required|interaction_required|consent_required|AADSTS50058|AADSTS65001/.test(e.message) && G.EXPIRED ? G.EXPIRED : e.message;
+  }
   P.clearAuthResponse();
   cfg = (await P.store.get('config')).config || {};
+} else if (!DEMO && cfg.clientId && G.warmUp) {
+  try { await G.warmUp(); } catch (e) { AUTH_ERROR = e.message; }
 }
 export const CONFIGURED = DEMO || (!AUTH_ERROR && !!cfg.clientId);
 export const CLIENT_ID = cfg.clientId || '';

@@ -28,12 +28,16 @@ export const store = {
   remove: async k => DEMO ? undefined : EXT ? chrome.storage.local.remove(k) : ls.remove(k),
 };
 
-// Sign-in secrets (refresh tokens). Extension: forgotten when the browser closes. Web: kept on this device.
+// Sign-in secrets (refresh tokens), kept on this device so you stay connected after closing the browser.
 export const secret = {
-  get: async k => EXT ? (await chrome.storage.session.get(k))[k] : ls.get('s_' + k)['s_' + k],
-  set: async (k, v) => EXT ? chrome.storage.session.set({ [k]: v }) : ls.set({ ['s_' + k]: v }),
+  get: async k => EXT ? (await chrome.storage.local.get('s_' + k))['s_' + k] : ls.get('s_' + k)['s_' + k],
+  set: async (k, v) => EXT ? chrome.storage.local.set({ ['s_' + k]: v }) : ls.set({ ['s_' + k]: v }),
   clear: async () => {
-    if (EXT) return chrome.storage.session.clear();
+    if (EXT) {
+      const all = await chrome.storage.local.get(null);
+      await chrome.storage.local.remove(Object.keys(all).filter(k => k.startsWith('s_')));
+      return chrome.storage.session.clear();
+    }
     try { Object.keys(localStorage).filter(k => k.startsWith('isw.s_')).forEach(k => localStorage.removeItem(k)); } catch {}
   },
 };
@@ -45,7 +49,13 @@ export const redirectURL = () => EXT ? chrome.identity.getRedirectURL() : new UR
 // On the web the whole page goes to the sign-in page; authResponse() picks up the result when it comes back.
 export async function authFlow(url, interactive) {
   if (EXT) return chrome.identity.launchWebAuthFlow({ url, interactive });
-  if (!interactive) throw new Error('Sign-in needed');
+  if (!interactive) {
+    // Silent reconnect: a quick round trip to Microsoft that comes straight back if you're still signed in.
+    // Only once a minute, so a refusal can never cause a redirect loop.
+    const last = Number(sessionStorage.getItem('isw.silent')) || 0;
+    if (Date.now() - last < 60000) throw new Error('Sign-in needed');
+    sessionStorage.setItem('isw.silent', String(Date.now()));
+  }
   dispatchEvent(new Event('beforeauthredirect'));
   location.assign(url);
   return new Promise(() => {});
